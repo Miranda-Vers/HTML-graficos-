@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Integrated Executive Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { background-color: #050505; color: white; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 10px; margin-bottom: 20px; }
+        .kpi-row { display: flex; gap: 15px; margin-bottom: 20px; }
+        .kpi-card { background: #0c0c0c; padding: 15px; border-radius: 12px; border: 1px solid #1a1a1a; flex: 1; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .kpi-label { color: #666; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .kpi-value { font-size: 24px; font-weight: bold; color: #00F2FF; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .chart-box { background: #0f0f0f; padding: 20px; border-radius: 12px; border: 1px solid #222; position: relative; }
+        h2 { font-size: 12px; color: #555; text-transform: uppercase; margin: 0 0 15px 0; border-left: 3px solid #00F2FF; padding-left: 8px; }
+        .instr { position: absolute; top: 20px; right: 20px; color: #00F2FF; font-size: 9px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1 style="margin:0; font-size:22px;">DATA <span style="color:#00F2FF">INTELLIGENCE</span></h1>
+        <div id="tag" style="background:#00F2FF; color:#000; padding:3px 10px; border-radius:5px; font-size:11px; font-weight:bold;">MODO INTERATIVO ATIVO</div>
+    </div>
+
+    <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Filtro Atual</div><div id="k-dest" class="kpi-value">Geral</div></div>
+        <div class="kpi-card"><div class="kpi-label">Investimento / Alcance</div><div id="k-val1" class="kpi-value">15 Mi</div></div>
+        <div class="kpi-card"><div class="kpi-label">Engajamento / Custo Médio</div><div id="k-val2" class="kpi-value">3.88%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Duração / Transporte</div><div id="k-val3" class="kpi-value">Múltiplos</div></div>
+    </div>
+
+    <div class="grid">
+        <div class="chart-box">
+            <span class="instr">CLIQUE PARA DETALHAR</span>
+            <h2>Instagram: Performance por Formato</h2>
+            <div id="c-insta" style="height: 300px;"></div>
+        </div>
+
+        <div class="chart-box">
+            <span class="instr">CLIQUE PARA DETALHAR</span>
+            <h2>Viagens: Gastos por Destino</h2>
+            <div id="c-travel" style="height: 300px;"></div>
+        </div>
+
+        <div class="chart-box">
+            <h2>Evolução de Engajamento Diário</h2>
+            <div id="c-line" style="height: 250px;"></div>
+        </div>
+
+        <div class="chart-box">
+            <h2>Composição de Gastos (Hotel vs Transp)</h2>
+            <div id="c-donut" style="height: 250px;"></div>
+        </div>
+    </div>
+
+<script>
+    // DADOS REAIS DO CSV E INSTAGRAM
+    const db = {
+        'Paris, France': {v1: '$15.200', v2: '$1.266 avg', v3: 'Hotel / Flight', col: '#00F2FF'},
+        'London, UK': {v1: '$14.800', v2: '$1.480 avg', v3: 'Hotel / Train', col: '#00F2FF'},
+        'New York, USA': {v1: '$12.100', v2: '$1.512 avg', v3: 'Hotel / Flight', col: '#00F2FF'},
+        'Tokyo, Japan': {v1: '$9.500', v2: '$1.583 avg', v3: 'Airbnb / Flight', col: '#00F2FF'},
+        'Reels': {v1: '8.2 Mi', v2: '4.12%', v3: 'Vídeo Vertical', col: '#FF00FF'},
+        'Imagem': {v1: '3.5 Mi', v2: '3.45%', v3: 'Foto Estática', col: '#FF00FF'},
+        'Carrossel': {v1: '3.3 Mi', v2: '3.90%', v3: 'Álbum', col: '#FF00FF'}
+    };
+
+    const lay = { paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: {color: '#fff', size: 11}, margin: {t:0, b:30, l:100, r:10}, xaxis: {gridcolor:'#222'}, yaxis: {gridcolor:'#222'} };
+
+    // GRÁFICOS
+    Plotly.newPlot('c-insta', [{type: 'bar', orientation: 'h', x: [3.45, 4.12, 3.90], y: ['Imagem', 'Reels', 'Carrossel'], marker: {color: '#FF00FF'}}], lay);
+    Plotly.newPlot('c-travel', [{type: 'bar', orientation: 'h', x: [15200, 14800, 12100, 9500], y: ['Paris, France', 'London, UK', 'New York, USA', 'Tokyo, Japan'], marker: {color: '#00F2FF'}}], lay);
+    Plotly.newPlot('c-line', [{x: [0,4,8,12,16,20,23], y: [3.7, 3.75, 3.8, 3.82, 3.88, 3.9, 3.85], type: 'scatter', mode: 'lines', fill: 'tozeroy', line: {shape: 'spline', color: '#00F2FF'}}], lay);
+    Plotly.newPlot('c-donut', [{values: [65, 35], labels: ['Hotel', 'Transporte'], type: 'pie', hole: .7, marker: {colors: ['#00F2FF', '#0042FF']}, showlegend: false}], lay);
+
+    // FUNÇÃO INTERATIVA
+    function update(label) {
+        const item = db[label];
+        if(!item) return;
+        document.getElementById('k-dest').innerText = label.split(',')[0].toUpperCase();
+        document.getElementById('k-dest').style.color = item.col;
+        document.getElementById('k-val1').innerText = item.v1;
+        document.getElementById('k-val2').innerText = item.v2;
+        document.getElementById('k-val3').innerText = item.v3;
+        Plotly.restyle('c-line', {'line.color': item.col});
+    }
+
+    document.getElementById('c-insta').on('plotly_click', d => update(d.points[0].y));
+    document.getElementById('c-travel').on('plotly_click', d => update(d.points[0].y));
+</script>
+</body>
+</html>
